@@ -1,0 +1,32 @@
+import requests
+from bs4 import BeautifulSoup
+import csv
+
+# Sample URL (change to real ecommerce website)
+url = "https://example.com/products"
+
+# Send request
+response = requests.get(url)
+soup = BeautifulSoup(response.text, "html.parser")
+
+# Create CSV file
+with open("products.csv", "w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+    
+    # Write CSV header
+    writer.writerow(["Product Name", "Price", "Rating"])
+
+    # Find product blocks (sample selectors)
+    products = soup.find_all("div", class_="product-card")
+
+    for product in products:
+        name = product.find("h2", class_="product-title").text.strip()
+        price = product.find("span", class_="price").text.strip()
+
+        rating_tag = product.find("span", class_="rating")
+        rating = rating_tag.text.strip() if rating_tag else "No Rating"
+
+        # Write row into CSV
+        writer.writerow([name, price, rating])
+
+print("Scraping completed! Output saved to products.csv")
